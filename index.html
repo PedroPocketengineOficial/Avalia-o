@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avalie Meu Jogo</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0a0a0a, #1b1b1b);
+    color: white;
+    text-align: center;
+    padding: 15px;
+  }
+  h1 {
+    color: #00cfff;
+  }
+  .stars {
+    font-size: 32px;
+    margin-bottom: 10px;
+  }
+  .star {
+    color: gray;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .star.selected {
+    color: gold;
+  }
+  textarea {
+    width: 90%;
+    height: 70px;
+    border-radius: 8px;
+    border: none;
+    padding: 8px;
+    resize: none;
+    margin-top: 10px;
+    background: #1e1e1e;
+    color: white;
+  }
+  button {
+    background: #00cfff;
+    border: none;
+    padding: 8px 16px;
+    color: white;
+    border-radius: 8px;
+    margin-top: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  button:hover {
+    background: #00a8e8;
+  }
+  .comment {
+    background: #202020;
+    border-radius: 8px;
+    padding: 8px;
+    margin-top: 8px;
+    text-align: left;
+  }
+  .comment strong {
+    color: gold;
+  }
+</style>
+</head>
+<body>
+  <h1>⭐ Avalie o Jogo ⭐</h1>
+  <p>Deixe sua opinião e ajude a melhorar!</p>
+
+  <div class="stars" id="stars">
+    <span class="star" data-value="1">★</span>
+    <span class="star" data-value="2">★</span>
+    <span class="star" data-value="3">★</span>
+    <span class="star" data-value="4">★</span>
+    <span class="star" data-value="5">★</span>
+  </div>
+
+  <textarea id="comentario" placeholder="Escreva seu comentário..."></textarea><br>
+  <button onclick="enviar()">Enviar</button>
+
+  <h2>📝 Comentários Recentes</h2>
+  <div id="listaComentarios"></div>
+
+  <h3 id="media"></h3>
+
+<script>
+  let estrelas = document.querySelectorAll(".star");
+  let nota = 0;
+
+  // clique nas estrelas
+  estrelas.forEach(star => {
+    star.addEventListener("click", () => {
+      nota = parseInt(star.dataset.value);
+      estrelas.forEach(s => s.classList.remove("selected"));
+      for (let i = 0; i < nota; i++) estrelas[i].classList.add("selected");
+    });
+  });
+
+  // enviar comentário
+  function enviar() {
+    const texto = document.getElementById("comentario").value.trim();
+    if (nota === 0 || texto === "") {
+      alert("Selecione uma nota e escreva algo!");
+      return;
+    }
+
+    const novo = {
+      nota: nota,
+      texto: texto,
+      hora: new Date().toLocaleTimeString()
+    };
+
+    let lista = JSON.parse(localStorage.getItem("avaliacoes") || "[]");
+    lista.push(novo);
+    localStorage.setItem("avaliacoes", JSON.stringify(lista));
+
+    document.getElementById("comentario").value = "";
+    nota = 0;
+    estrelas.forEach(s => s.classList.remove("selected"));
+    mostrarComentarios();
+  }
+
+  function mostrarComentarios() {
+    let lista = JSON.parse(localStorage.getItem("avaliacoes") || "[]");
+    const div = document.getElementById("listaComentarios");
+    div.innerHTML = "";
+
+    let total = 0;
+    lista.slice().reverse().forEach(c => {
+      total += c.nota;
+      div.innerHTML += `
+        <div class="comment">
+          <strong>${"★".repeat(c.nota)}</strong><br>
+          ${c.texto}<br>
+          <small>🕒 ${c.hora}</small>
+        </div>
+      `;
+    });
+
+    if (lista.length > 0) {
+      const media = (total / lista.length).toFixed(1);
+      document.getElementById("media").textContent = `⭐ Média geral: ${media}/5 (${lista.length} avaliações)`;
+    } else {
+      document.getElementById("media").textContent = "Nenhuma avaliação ainda 😢";
+    }
+  }
+
+  setInterval(mostrarComentarios, 3000);
+  mostrarComentarios();
+</script>
+</body>
+</html>
